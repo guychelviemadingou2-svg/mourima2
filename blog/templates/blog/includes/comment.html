@@ -1,0 +1,31 @@
+<div class="card mb-2 {% if comment.parent %}ms-4 border-start border-primary border-3{% endif %}">
+    <div class="card-body py-2">
+        <div class="d-flex justify-content-between align-items-center">
+            <strong class="text-primary">{{ comment.author.username }}</strong>
+            <small class="text-muted">{{ comment.created_at|timesince }} ago</small>
+        </div>
+        <p class="mb-2">{{ comment.body|linebreaks }}</p>
+        
+        {% if user.is_authenticated and not comment.parent %}
+        <button class="btn btn-sm btn-outline-primary" type="button" data-bs-toggle="collapse" data-bs-target="#replyForm{{ comment.id }}">
+            💬 Reply
+        </button>
+        <div class="collapse mt-2" id="replyForm{{ comment.id }}">
+            <form action="{% url 'add_comment' article.pk %}" method="post">
+                {% csrf_token %}
+                <input type="hidden" name="parent_id" value="{{ comment.id }}">
+                <div class="input-group input-group-sm">
+                    <textarea name="body" class="form-control" rows="2" placeholder="Write a reply..." required></textarea>
+                    <button type="submit" class="btn btn-primary">Post</button>
+                </div>
+            </form>
+        </div>
+        {% endif %}
+
+        {% for reply in comment.replies.all %}
+            {% with comment=reply %}
+                {% include "blog/includes/comment.html" %}
+            {% endwith %}
+        {% endfor %}
+    </div>
+</div>

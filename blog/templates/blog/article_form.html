@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-body">
+                <h2 class="text-primary mb-4">✍️ {{ title }}</h2>
+                {% if form.errors %}
+                    <div class="alert alert-danger">
+                        {% for field, errors in form.errors.items %}
+                            {% for error in errors %}
+                                <div>{{ error }}</div>
+                            {% endfor %}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">Title *</label>
+                        {{ form.title }}
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">Content *</label>
+                        {{ form.content }}
+                        <div class="form-text">Share your thoughts, ideas, or story...</div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">Cover Image</label>
+                        {{ form.image }}
+                        <div class="form-text">Optional: Add an image to make your article more engaging</div>
+                        {% if article and article.image %}
+                            <div class="mt-2">
+                                <small class="text-muted">Current image:</small><br>
+                                <img src="{{ article.image.url }}" class="img-thumbnail" style="max-width: 200px;">
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary px-4">
+                            {% if article %}💾 Update{% else %}📝 Publish{% endif %} Article
+                        </button>
+                        <a href="{% if article %}{% url 'article_detail' article.pk %}{% else %}{% url 'article_list' %}{% endif %}" class="btn btn-outline-secondary px-4">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
